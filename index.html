@@ -90,6 +90,7 @@ footer{margin-top:48px;font-size:12px;color:var(--text-muted)}
   table,tbody,th,td,caption{display:block}
   tr{display:grid;grid-template-columns:52px 1fr;column-gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
   td.t{grid-row:span 3} th,td{border:0;padding:2px 0;min-width:0}
+  td.t .note{white-space:normal;word-break:keep-all;font-size:12px;font-weight:500}
   .place>div{min-width:0;overflow-wrap:anywhere} .thumb{width:48px;height:48px}
 }
 @media print{
@@ -375,7 +376,7 @@ function table(day){
       stay=`<div class="stay ${x.flag}"><span class="bar" style="width:${Math.max(4,Math.round(Math.max(x.stay,0)/max*90))}px"></span><b>${x.stay}분</b></div><span class="flag ${x.flag}">${label}</span>`;
     }
     const mv=x.kind==="end"?"":`<span class="mv">${x.move}분</span><div class="via">${esc(x.via)}</div>`;
-    const lv=x.leave?`<div class="note">${x.leave} 출발${x.slack!==null?` · 여유 ${x.slack}분`:""}</div>`:x.until?`<div class="note">~${x.until}</div>`:"";
+    const lv=x.leave?`<div class="note">${x.leave} 출발${x.slack!==null?` · 여유&nbsp;${x.slack}분`:""}</div>`:x.until?`<div class="note">~${x.until}</div>`:"";
     const info=INFO[x.id], pic=IMG[x.id];
     const thumb=x.id?`<span class="thumb">${pic?`<img src="${esc(pic)}" alt="" width="64" height="64" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</span>`:"";
     const tag=x.tag?`<span class="tag ${x.tag}">${TAGS[x.tag]}</span>`:"";
