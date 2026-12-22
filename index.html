@@ -85,6 +85,18 @@ td.t{white-space:nowrap;color:var(--text-strong);font-weight:600}
 .diff{margin-top:72px;border-top:2px solid var(--text-strong);padding-top:24px}
 .diff ol{padding-left:20px} .diff li{margin:6px 0}
 footer{margin-top:48px;font-size:12px;color:var(--text-muted)}
+html{scroll-padding-bottom:6.5rem} body{padding-bottom:48px}
+.next{position:fixed;inset:auto 0 0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px max(clamp(20px,5vw,64px),calc((100vw - 1200px)/2 + 64px));background:var(--bg);border-top:1px solid var(--border-strong);box-shadow:0 -4px 16px rgba(23,32,43,.08);line-height:1.35}
+.next[hidden]{display:none}
+.next-txt{flex:1;min-width:0}
+.next-label{white-space:nowrap;font-size:12px;font-weight:600;color:var(--accent-weak-fg)}
+.next-name{font-size:15px;font-weight:700;color:var(--text-strong);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.next-sub{font-size:12px;color:var(--text-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.next button,.next-go{flex:none;min-height:44px;min-width:40px;border-radius:12px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text-strong);font:600 14px/1 var(--font);cursor:pointer}
+.next button:disabled{opacity:.35;cursor:default}
+.next .next-now{min-height:24px;margin-left:6px;padding:0 8px;border-radius:999px;font-size:11px;color:var(--accent)}
+.next-go{display:grid;place-items:center;padding:0 14px;background:var(--accent);border-color:var(--accent);color:#fff;text-decoration:none}
+.next :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @container (width < 640px){
   table{min-width:0} thead{display:none}
   table,tbody,th,td,caption{display:block}
@@ -94,7 +106,7 @@ footer{margin-top:48px;font-size:12px;color:var(--text-muted)}
   .place>div{min-width:0;overflow-wrap:anywhere} .thumb{width:48px;height:48px}
 }
 @media print{
-  main{padding:0} section.day{break-before:page;margin-top:0}
+  main{padding:0} .next{display:none} section.day{break-before:page;margin-top:0}
   .table-wrapper{overflow:visible} thead th{position:static}
   @page{size:A4 landscape;margin:12mm}
 }
@@ -132,6 +144,15 @@ footer{margin-top:48px;font-size:12px;color:var(--text-muted)}
     최소 체류 기준(추측): 쇼핑 15분 · 구입만 10분 · 앉는 카페 25분 · 식사 45분 · 외관 5분 · 관광 15분 · 서양미술관 150분(노션 메모). 지하철 시간은 평일 낮 기준 구글맵 값이라 당일 시간표와 몇 분 다를 수 있어요.
   </footer>
 </main>
+<section class="next" id="next" aria-label="다음 코스" hidden>
+  <div class="next-txt">
+    <div class="next-label"><span id="next-label"></span><button type="button" class="next-now" id="next-now" hidden>지금으로</button></div>
+    <div aria-live="polite"><div class="next-name" id="next-name"></div><div class="next-sub" id="next-sub"></div></div>
+  </div>
+  <button type="button" id="next-prev" aria-label="이전 코스 보기">‹</button>
+  <button type="button" id="next-next" aria-label="그다음 코스 보기">›</button>
+  <a class="next-go" id="next-go" target="_blank" rel="noopener">길찾기 ↗</a>
+</section>
 <script>
 // 데이터 블록: 노션 방문 일시(t)와 구글맵 측정 이동(move, 분). 일정이 바뀌면 여기만 고친다.
 // kind: start(숙소 출발) · train(열차, 체류 계산 안 함) · pass(경유) · end(숙소 도착) · 생략 시 일반 장소
@@ -157,7 +178,7 @@ const DAYS = [
    gain:"옮기면 오후에 약 50분이 생겨요(추측 70%). 뺀 센소지·아사쿠사 신사를 다시 넣을 수 있어요.",
    alt:"다만 18시 뒤 디너타임은 1인 2주문(음료 포함)+서비스료 10%이고, 디너에도 파르페가 나오는지는 확인 못 했어요. 12/26(토)까지 영업이라 D2 밤도 가능은 해요."}},
  {id:"D2", date:"12/26(토)", title:"21_21을 빼고 신미술관을 43분 봐요", rows:[
-  {t:"08:40", name:"숙소 출발", kind:"start", move:16, via:"도보 16분 (1.1km)"},
+  {t:"08:40", tag:"first", name:"숙소 출발", kind:"start", move:16, via:"도보 16분 (1.1km)"},
   {t:"08:56", name:"코아미 신사 (부적)", pri:"Want", min:10, move:7, via:"도보 7분", note:"부적 줄이 길면 09:25 컷오프"},
   {t:"09:32", name:"유니슨 테일러 닌교초 (커피)", tag:"seat", pri:"Want", min:25, move:1, via:"도보 1분 → 닌교초역", note:"화~일 09:00~17:00 · 월 휴무"},
   {t:"10:00", name:"닌교초역 (72시간권 개시)", kind:"train", move:48, via:"히비야선→中目黒→도큐 도요코선 · 10:48 도착", note:"놓치면 10:11 출발 → 10:58 도착 · 도큐 구간은 개찰구 정산(추측 80%)"},
@@ -173,14 +194,14 @@ const DAYS = [
   {t:"18:00", tag:"togo", name:"카눌레 드 키안티 (canelé de CHIANTI) · 디저트 픽업", pri:"Want", min:15, move:7, via:"도보 7분 (300m) → 모리미술관", note:"롯폰기힐스 노스타워 B1F · 매일 11:00~20:00 · 식당에서 도보 2분 (140m) · 남는 시간은 모리 정원 산책"},
   {t:"19:00", id:"mori", name:"모리미술관 「Mariko Mori」", pri:"Must", min:45, move:0, via:"같은 건물", note:"✅ 결제"},
   {t:"20:00", id:"cityview", name:"도쿄 시티뷰 「어린 왕자」", pri:"Must", until:"21:00", move:33, via:"히비야선 六本木→小伝馬町 33분", note:"✅ 결제 · 끝 시각은 추측"},
-  {name:"숙소 도착", kind:"end"}],
+  {tag:"last", name:"숙소 도착", kind:"end"}],
   focus:{title:"확정: 저녁 <em>나나 니노마루테이 17:00</em>", steps:[
    "HULS 14:50~15:20 → 토라야 15:30~15:40 → 신미술관 15:55~16:38 → 저녁 17:00~18:00 → 롯폰기힐스 자유 18:00~18:55 → 모리 19:00",
    "21_21은 일정에서 뺐어요"],
    gain:"신미술관 15분→43분. 저녁 1시간 40분→1시간. 모리 전 자유 시간 55분.",
    alt:"저녁은 18:40 종료로 요청해 뒀어요. 1시간 만에 끝내려면 코스 속도를 가게에 미리 말해야 해요(추측)."}},
  {id:"D3", date:"12/27(일)", title:"MKM을 빼서 야나카·이케부쿠로에 시간이 생겼어요", rows:[
-  {t:"08:38", name:"숙소 출발", kind:"start", move:22, via:"히비야선 小伝馬町→上野 + 도보 약 22분 (72시간권, 추측)"},
+  {t:"08:38", tag:"first", name:"숙소 출발", kind:"start", move:22, via:"히비야선 小伝馬町→上野 + 도보 약 22분 (72시간권, 추측)"},
   {t:"09:00", id:"murasaki", tag:"seat", name:"커피 무라사키 (珈琲紫)", pri:"Want", min:20, move:9, via:"도보 9분 (600m)", note:"매일 09:00~17:00 · 작은 가게라 대기 시 테이크아웃"},
   {t:"09:30", id:"nmwa", name:"국립서양미술관 (터너전+상설전)", pri:"Must", min:150, move:5, via:"도보 5분", note:"✅ 결제 · 권장 2시간 30분"},
   {t:"12:00", id:"gyukatsu", name:"규카츠 모토무라 우에노 (점심)", pri:"Must", min:45, move:25, via:"도보 25분 (1.7km) · 버스 上58 19분"},
@@ -192,14 +213,14 @@ const DAYS = [
   {t:"16:22", id:"loft", name:"로프트 선샤인시티", pri:"Must", min:30, move:29, via:"유라쿠초선 東池袋→有楽町 29분"},
   {t:"17:45", id:"tatsukichi", name:"쿠시아게 다쓰키치 히비야 (저녁)", pri:"Must", min:45, leave:"18:40", move:30, via:"유라쿠초선+유리카모메 25분 + 역 도보(추측)"},
   {t:"19:30", id:"timburton", name:"팀 버튼의 라비린스", pri:"Must", until:"20:15", move:40, via:"유리카모메·유라쿠초선 등 40분", note:"✅ 19:30 입장"},
-  {name:"숙소 도착", kind:"end"}],
+  {tag:"last", name:"숙소 도착", kind:"end"}],
   focus:{title:"유지 추천: <em>아사기리 우유</em>는 그대로 둬요", steps:[
    "야나카 14:00~14:40 → 닛포리 → 야마노테선 → JR 이케부쿠로 15:02",
    "아사기리 15:02~15:12 (역 안, 추가 이동 0분) → 포켓몬센터 15:23~16:20 → 로프트 16:22~17:16 → 다쓰키치 17:45"],
    gain:"야나카 23분→40분, 포켓몬센터 43분→57분, 로프트 41분→54분. 이동은 52분→22분.",
    alt:"앉는 카페로 바꾸고 싶어도 노션 후보 중 D3 동선(우에노·야나카·이케부쿠로)에 있는 카페가 없어요. 새 카페 4곳도 모두 다른 동네예요."}},
  {id:"D4", date:"12/28(월)", title:"TOD'S·프라다를 빼고 저녁 전 디저트 픽업을 넣었어요", rows:[
-  {t:"09:22", name:"숙소 출발", kind:"start", move:38, via:"히비야선→지요다선 약 38분 (72시간권) · 表参道역 근처", note:"역~가게 도보는 추측"},
+  {t:"09:22", tag:"first", name:"숙소 출발", kind:"start", move:38, via:"히비야선→지요다선 약 38분 (72시간권) · 表参道역 근처", note:"역~가게 도보는 추측"},
   {t:"10:00", id:"philo", tag:"seat", name:"PHILOCOFFEA 오모테산도", pri:"Hope", min:20, move:11, via:"도보 11분 (800m) · 미유키도리에서 프라다 외관 지나감", note:"10:00 오픈 · 아오야마 가게는 11:00 오픈"},
   {t:"11:00", id:"sunny", tag:"gift", name:"써니힐즈", pri:"Hope", min:10, move:5, via:"도보 5분"},
   {t:"11:18", id:"cdg", name:"꼼데가르송 아오야마", pri:"Must", min:15, move:7, via:"도보 7분"},
@@ -224,14 +245,14 @@ const DAYS = [
   {t:"19:30", id:"standard", name:"스탠다드프로덕트 마크시티", pri:"Must", min:15, move:3, via:"도보 3분 (같은 마크시티, 추측)"},
   {t:"19:50", id:"foodshow", tag:"togo", name:"시부야 도큐 푸드쇼 (디저트 픽업)", pri:"Want", min:10, leave:"20:00", move:10, via:"도보 10분 (650m)", note:"매일 10:00~21:00 · 2시간 들고 다녀서 구움과자·푸딩 추천"},
   {t:"20:15", id:"beefkitchen", name:"비프키친 시부야 (저녁)", pri:"Must", until:"22:15", move:38, via:"긴자선 渋谷 22:22 → 三越前 22:43 (72시간권) · 앞뒤 도보 16분 · 총 37분", note:"예약 확정 · 2명 · 코스 ¥6,600×2 현장 결제 · 2시간제 · 15분 넘게 늦으면 취소될 수 있어요"},
-  {name:"숙소 도착", kind:"end"}],
+  {tag:"last", name:"숙소 도착", kind:"end"}],
   focus:{title:"남은 선택: 하라주쿠 <em>빈티지 4곳</em>을 다 볼지", steps:[
    "지금: RINKAN·KINDAL·2nd STREET·ragtag 곳당 15~17분",
    "2곳만 남기면 곳당 약 35분. RINKAN은 12/28 영업 미확정(55%)이고, 구글맵 검색엔 「RINKAN LAB 原宿店」·「RINKAN HARAJUKU SILVER」만 나와 1순위 컷 후보예요"],
    gain:"TOD'S·프라다 삭제(프라다는 가는 길에 외관). 필로커피아 20분→49분. 시부야 3곳 26~28분 유지, 스탠다드 30분→17분, 푸드쇼 10분, 비프키친 여유 5분.",
    alt:"Acid Coffee(요요기우에하라)는 도미가야에서 시부야 반대 방향이라 이동이 약 25분 더 들어요(추측 70%). 넣으면 시부야 쇼핑이 다시 줄어요."}},
  {id:"D5", date:"12/29(화)", title:"CA4LA를 빼고 숙소로 바로 가서 열차 여유가 18분이 됐어요", rows:[
-  {t:"08:30", name:"체크아웃·짐 맡기기", min:5, move:19, via:"히비야선 小伝馬町→東銀座 19분 (72시간권 유효)"},
+  {t:"08:30", tag:"first", name:"체크아웃·짐 맡기기", min:5, move:19, via:"히비야선 小伝馬町→東銀座 19분 (72시간권 유효)"},
   {t:"09:00", id:"glitch", tag:"seatq", name:"글릿치 커피 긴자", pri:"Must", min:25, move:18, via:"도보 18분 (1.3km)"},
   {t:"09:55", id:"forum", name:"도쿄 국제포럼 (선택)", pri:"Want", min:15, leave:"10:10", move:9, via:"도보 9분", note:"15분이면 충분 · 나머지는 카네다 줄 서기 전 여유"},
   {t:"10:45", id:"kaneda", name:"카네다 츠케멘 (줄 서기 → 11:00 오픈)", pri:"Must", min:45, move:6, via:"도보 6분"},
@@ -248,7 +269,7 @@ const DAYS = [
   {t:"17:32", name:"나리타 공항제2빌딩역", kind:"pass", move:15, via:"T3 도보 약 15분"},
   {t:"17:47", name:"T3 면세 환급·체크인·짐 맡기기", min:20, move:3, via:"같은 층 2F", note:"제주항공 체크인·짐 마감 18:50 (출발 60분 전)"},
   {t:"18:10", name:"T3 푸드코트 (저녁)", pri:"Must", min:35, move:5, via:"보안검사장으로", note:"2F 보안검사 전 · 대부분 05:00~21:00 L.O. · 마쓰야 24시간"},
-  {t:"18:50", name:"출국 심사 → 19:50 출발", kind:"end"}],
+  {t:"18:50", tag:"last", name:"출국 심사 → 19:50 출발", kind:"end"}],
   focus:{title:"참고: 국제포럼은 <em>빼도 남는 시간이 안 생겨요</em>", steps:[
    "글릿치 09:00~09:37 → 국제포럼 09:55~10:10 → 카네다 10:45 줄 서기",
    "카네다는 11:00 오픈이라 줄 서는 시각이 고정이에요. 포럼을 빼면 그 시간은 글릿치에 더 앉아 있는 시간이 될 뿐이에요"],
@@ -332,13 +353,27 @@ const INFO = {
 };
 
 // 대표 사진(구글맵 장소 사진을 thumbs/에 저장). 없으면 회색 칸으로 둔다
+// 다음 코스 버튼의 목적지 좌표(id, id가 없으면 이름). INFO의 m이 0x…인 곳은 장소 ID로 찾으니 필요 없다. 둘 다 없으면 이름으로 검색한다.
+const XY = {
+ "게이세이 액세스 특급 (공항제2빌딩역)":"35.772,140.3929", "히가시니혼바시역":"35.6922,139.7848", "숙소 짐 맡기기":"35.69148,139.77518", utan:"35.69746,139.7855",
+ sabo:"35.69838,139.78405", xmas:"35.6575,139.7488", azabudai:"35.66154,139.74083", keyaki:"35.6595,139.7297",
+ "키칸보우 간다 본점 (저녁)":"35.6937,139.77241", "숙소 도착":"35.69148,139.77518", "코아미 신사 (부적)":"35.68412,139.78046", "유니슨 테일러 닌교초 (커피)":"35.6869654,139.7824564",
+ "닌교초역 (72시간권 개시)":"35.68634,139.78234", paris:"35.60696,139.66657", onodera:"35.6581,139.70014", toraya:"35.66624,139.73077",
+ ninomaru:"35.66166,139.72954", "카눌레 드 키안티 (canelé de CHIANTI) · 디저트 픽업":"35.66185,139.73017", cityview:"35.66007,139.72929", murasaki:"35.71673,139.7805",
+ gyukatsu:"35.71212,139.77455", nezu:"35.71997,139.76066", yanaka:"35.7277,139.76572", asagiri:"35.73113,139.7114",
+ yodoike:"35.73014,139.71204", pokemon:"35.72891,139.71932", loft:"35.72971,139.71871", tatsukichi:"35.67361,139.75899",
+ sunny:"35.66571,139.71621", cdg:"35.66422,139.71372", mercer:"35.66319,139.70991", herme:"35.66278,139.70968",
+ rinkan:"35.6697,139.70777", littlenap:"35.67209,139.69059", foodshow:"35.65811,139.69863", benzaiten:"35.66977,139.76418",
+ "숙소 짐 찾기":"35.69148,139.77518", "도에이 아사쿠사선 직통 쾌속 (히가시니혼바시)":"35.6922,139.7848", "나리타 공항제2빌딩역":"35.772,140.3929", "T3 면세 환급·체크인·짐 맡기기":"35.77883,140.38467",
+ "T3 푸드코트 (저녁)":"35.77883,140.38467", "출국 심사 → 19:50 출발":"35.77883,140.38467"
+};
 const IMG = Object.fromEntries(["utan", "sabo", "jinja", "orions", "keyaki", "philo", "xmas", "montsaint", "paris", "onodera", "dashi", "fueguia", "sensoji", "azabudai", "huls", "toraya", "d2121", "nact", "tensoso", "mori", "cityview", "nmwa", "gyukatsu", "nezu", "yanaka", "asagiri", "pokemon", "loft", "tatsukichi","tods", "prada", "sunny", "cdg", "sousou", "foundmuji", "mercer", "herme", "kindal", "2nd", "ragtag", "omohills", "beams", "nubian", "littlenap", "lostfound", "dishes", "monocle", "puebco", "freaks", "vv", "standard", "beefkitchen", "glitch", "forum", "kaneda", "tradmans", "akomeya", "higashiya", "uniqlo", "muji", "shizuka", "west", "ca4la"].map(k=>[k,`thumbs/${k}.jpg`]));
 
 const toM=s=>{const [h,m]=s.split(":").map(Number);return h*60+m};
 const fmt=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(((m%60)+60)%60).padStart(2,"0");
 const dur=m=>m>=60?`${Math.floor(m/60)}시간 ${m%60?m%60+"분":""}`.trim():`${m}분`;
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const TAGS={seat:"앉아서", seatq:"앉아서(좌석 미확인)", togo:"테이크아웃", gift:"선물·포장"};
+const TAGS={seat:"앉아서", seatq:"앉아서(좌석 미확인)", togo:"테이크아웃", gift:"선물·포장", first:"첫 출발", last:"최종 도착"};
 const mapUrl=m=>m.startsWith("0x")?`https://www.google.com/maps/place/data=!4m2!3m1!1s${m}?hl=ko`:m.startsWith("q:")?`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(m.slice(2))}`:m;
 
 function compute(day){
@@ -412,6 +447,36 @@ document.getElementById("days").innerHTML=DAYS.map(d=>`<section class="day" aria
   ${strip(d)}${table(d)}
   <div class="focus"><h3>${d.focus.title}</h3><ol>${d.focus.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
   <p class="gain">${esc(d.focus.gain)}</p><p class="alt">${esc(d.focus.alt)}</p></div></section>`).join("");
+
+// 다음 코스: 일본 시각으로 아직 도착 시각이 안 된 첫 장소를 고른다. 출발지를 비우면 구글맵이 내 위치를 넣는다.
+const COURSE=DAYS.flatMap(d=>d.rows.flatMap((x,i)=>x.tag==="first"?[]:[{d,x,p:d.rows[i-1],at:Date.parse(`2026-${d.date.slice(0,5).replace("/","-")}T${x.t}:00+09:00`)}]));
+const le8=h=>Array.from({length:8},(_,i)=>Number(BigInt(h)>>BigInt(8*i)&255n));
+// 구글맵 장소 번호(0x…:0x…)를 길찾기 주소용 장소 ID(ChIJ…)로 바꾼다.
+const placeId=m=>{const [a,b]=m.split(":");return btoa(String.fromCharCode(10,18,9,...le8(a),17,...le8(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
+const isWalk=p=>!p||p.kind!=="train"&&/^(도보(?!\+)|같은|T3|보안)/.test(p.via);
+function dirUrl({x,p}){
+  const m=INFO[x.id]?.m, q=new URLSearchParams({api:1,travelmode:isWalk(p)?"walking":"transit"});
+  if(m?.startsWith("0x")){q.set("destination",x.name);q.set("destination_place_id",placeId(m))}
+  else q.set("destination",XY[x.id||x.name]||x.name);
+  return "https://www.google.com/maps/dir/?"+q;
+}
+let pick=null, shown="";
+const $=id=>document.getElementById("next"+id);
+function showNext(){
+  if(pick&&Date.now()-pick.at>36e5)pick=null; // 직접 고른 코스는 1시간 뒤 자동으로 풀린다
+  const auto=COURSE.findIndex(c=>c.at>Date.now()), i=pick?pick.i:auto;
+  $("").hidden=i<0; if(i<0||shown===i+"/"+!!pick)return;
+  shown=i+"/"+!!pick;
+  const {d,x,p}=COURSE[i];
+  $("-label").textContent=pick?`고른 코스 · ${d.id}`:`다음 코스 · ${d.id} ${d.date}`;
+  $("-name").textContent=`${x.t} ${x.name}`;
+  $("-sub").textContent=p?`${p.stay>0?fmt(p.a+p.stay):p.t} 출발 · ${p.via}`:"";
+  $("-go").href=dirUrl(COURSE[i]); $("-go").setAttribute("aria-label",`${x.name} 구글맵 길찾기 (새 탭)`);
+  $("-prev").disabled=i===0; $("-next").disabled=i===COURSE.length-1; $("-now").hidden=!pick;
+}
+const step=n=>{const i=pick?pick.i:COURSE.findIndex(c=>c.at>Date.now());pick={i:i+n,at:Date.now()};showNext()};
+$("-prev").onclick=()=>step(-1); $("-next").onclick=()=>step(1); $("-now").onclick=()=>{pick=null;showNext()};
+showNext(); setInterval(showNext,30000); document.addEventListener("visibilitychange",showNext);
 </script>
 </body>
 </html>
