@@ -68,6 +68,7 @@ td.t{white-space:nowrap;color:var(--text-strong);font-weight:600}
 .tag.seat,.tag.seatq{background:var(--accent-weak-bg);border-color:transparent;color:var(--accent-weak-fg)}
 .tag.seatq{background:#fff;border:1px dashed var(--accent)}
 .tag.gift{background:var(--warning-bg);border-color:transparent;color:#8f4d00}
+.tag.hold{background:#fff;border:1px dashed var(--warning);color:#8f4d00}
 .more{margin-top:4px;font-size:13px;font-weight:400}
 .more summary{cursor:pointer;color:var(--accent);font-weight:600;width:fit-content}
 .more p{margin-top:4px;color:var(--text-body);max-width:46ch}
@@ -114,13 +115,13 @@ html{scroll-padding-bottom:6.5rem} body{padding-bottom:48px}
 </head>
 <body>
 <main>
-  <p class="meta">기준 2026-12-18 · 장소·시각은 12/18 수정안(노션 반영 전) · 이동 시간은 구글맵 도보(대안은 지하철·버스) 실측</p>
-  <h1>수정안이면 D3 서양미술관 5분 말고는 모두 시간표대로 돌아가요</h1>
-  <p class="lead">머무는 시간 = 다음 장소 도착 시각 − 이 장소 도착 시각 − 이동 시간. 최소 체류보다 짧으면 주황, 0분 미만이면 빨강이에요.</p>
+  <p class="meta">기준 2026-12-24 · 예약 메일과 대조한 최신 일정 · 이동 시간은 구글맵 도보·대중교통 값</p>
+  <h1>D1 오리온즈와 D3 서양미술관만 빡빡하고 나머지는 시간이 맞아요</h1>
+  <p class="lead">머무는 시간 = 다음 장소 도착 시각 − 이 장소 도착 시각 − 이동 시간. 빡빡하면 주황, 0분 미만이면 빨강이에요. 식사 4곳(우탄비요리·스시 오노데라·다쓰키치·카네다)은 아직 미확정이에요.</p>
   <div class="summary" id="summary"></div>
   <div class="legend">
     <span><i style="background:var(--bar)"></i>머무는 시간</span>
-    <span><i style="background:var(--warning-bar)"></i>최소보다 짧음</span>
+    <span><i style="background:var(--warning-bar)"></i>빡빡함 (최소 체류보다 짧거나 여유 5분 미만)</span>
     <span><i style="background:var(--danger)"></i>성립 안 함</span>
     <span><i style="background:var(--move)"></i>이동</span>
     <span><i style="background:repeating-linear-gradient(135deg,var(--move) 0 4px,#fff 4px 8px)"></i>열차·여유</span>
@@ -130,14 +131,17 @@ html{scroll-padding-bottom:6.5rem} body{padding-bottom:48px}
     <span><span class="tag seatq" style="margin:0">앉아서(좌석 미확인)</span></span>
     <span><span class="tag togo" style="margin:0">테이크아웃</span> 서서·들고 먹는 곳</span>
     <span><span class="tag gift" style="margin:0">선물·포장</span> 사서 가져가는 곳</span>
+    <span><span class="tag hold" style="margin:0">미확정</span> 예약이 없거나 아직 정하지 않은 곳</span>
     <span>장소 이름 아래 「소개」를 누르면 설명, 「구글맵 ↗」은 새 탭</span>
   </div>
   <div id="days"></div>
   <div class="diff">
-    <h2>노션과 다르게 확인된 2가지</h2>
+    <h2>노션에 아직 반영하지 않은 4가지</h2>
     <ol>
-      <li><b>팀 버튼 메모</b>는 아직 「18:50 출발」, 다쓰키치 메모는 12/18 결정대로 「18:40 출발」이에요.</li>
-      <li><b>규카츠 모토무라</b> 행: 이름은 우에노 사쿠라테라스점인데 구글맵 링크가 「牛カツ 渋谷」 검색이고 「장소 미정」이 체크돼 있어요.</li>
+      <li><b>D1 저녁</b>: 노션은 키칸보우 20:34, 여기는 멘야 노부나가 21:00 예약이에요.</li>
+      <li><b>D2 카눌레</b>: 노션은 18:00, 여기는 저녁 종료 요청 시각에 맞춘 18:42예요.</li>
+      <li><b>D2 에비스 일루미네이션</b>: 노션에는 아직 없어요.</li>
+      <li><b>D4 머서 브런치</b>: 노션은 12:20, 여기는 예약 메일대로 12:30이에요.</li>
     </ol>
   </div>
   <footer>
@@ -157,67 +161,68 @@ html{scroll-padding-bottom:6.5rem} body{padding-bottom:48px}
 // 데이터 블록: 노션 방문 일시(t)와 구글맵 측정 이동(move, 분). 일정이 바뀌면 여기만 고친다.
 // kind: start(숙소 출발) · train(열차, 체류 계산 안 함) · pass(경유) · end(숙소 도착) · 생략 시 일반 장소
 // min: 최소 체류(분). leave: 실제 출발 시각. until: 끝나는 시각(그날 마지막 장소)
-// id: 아래 INFO·IMG 키(소개·지도·사진). tag: seat 앉아서 · seatq 앉아서(미확인) · togo 테이크아웃 · gift 선물·포장
+// hold: 미확정 표시 문구(예약 없음 등). id: 아래 INFO·IMG 키(소개·지도·사진). tag: seat 앉아서 · seatq 앉아서(미확인) · togo 테이크아웃 · gift 선물·포장
 const DAYS = [
- {id:"D1", date:"12/25(금)", title:"센소지 대신 갓파바시를 넣어도 17시 이후는 그대로예요", rows:[
+ {id:"D1", date:"12/25(금)", title:"저녁은 21:00 멘야 노부나가, 숙소에는 22:24쯤 도착해요", rows:[
   {t:"11:52", name:"게이세이 액세스 특급 (공항제2빌딩역)", kind:"train", move:73, via:"열차 73분 · Suica ¥2,744"},
   {t:"13:05", name:"히가시니혼바시역", kind:"pass", move:15, via:"도보 15분 (1.0km) · 버스 北循環 10분(20분 간격)"},
   {t:"13:20", name:"숙소 짐 맡기기", min:5, move:20, via:"도보 20분 (1.4km) · 버스 東42 15분"},
-  {t:"13:45", id:"utan", name:"우탄비요리 아사쿠사바시 (점심)", min:40, move:3, via:"도보 3분"},
+  {t:"13:45", id:"utan", name:"우탄비요리 아사쿠사바시 (점심)", hold:"미확정", min:40, move:3, via:"도보 3분", note:"대안으로 하지메 본점 검토 중"},
   {t:"14:30", id:"sabo", tag:"togo", name:"사보 도쿄", pri:"Must", min:10, move:23, via:"도보 23분 (1.6km)"},
   {t:"15:03", id:"kappa", name:"갓파바시 주방도구거리", pri:"Must", min:30, move:26, via:"긴자선 田原町→銀座 26분", note:"12/25 거의 전 점포 영업 (상점가 캘린더) · 대체로 10:00~17:00 · 일찍 마치면 15:32 전 출발 → 도보 13분 가미나리몬(아사쿠사) → 긴자선 浅草→銀座 25분"},
-  {t:"16:15", id:"orions", tag:"seat", name:"긴자 오리온즈 푸딩 파르페", pri:"Must", min:25, move:18, via:"미타선 内幸町→御成門 18분 · 도보 31분", note:"카페타임 13:00~18:00 · 전석 흡연"},
+  {t:"16:15", id:"orions", tag:"seat", name:"긴자 오리온즈 푸딩 파르페", pri:"Must", min:25, leave:"16:42", move:18, via:"미타선 内幸町→御成門 18분 · 도보 31분", note:"빡빡해요. 16:42에 나서야 시바공원에 17:00에 닿아요 · 카페타임 13:00~18:00 · 전석 흡연"},
   {t:"17:00", id:"xmas", name:"크리스마스 마켓 시바공원", pri:"Must", min:60, move:19, via:"도보 19분 (1.2km)", note:"✅ 17:00~18:30 예약"},
   {t:"18:45", id:"azabudai", name:"아자부다이힐스", pri:"Want", min:15, move:18, via:"히비야선 神谷町→六本木 18분 · 도보 24분"},
-  {t:"19:30", id:"keyaki", name:"롯폰기힐스 게야키자카 일루미네이션", pri:"Must", until:"20:00", move:34, via:"히비야선→긴자선 34분 · Suica ¥210"},
-  {t:"20:34", name:"키칸보우 간다 본점 (저녁)", pri:"Want", until:"21:20", move:8, via:"도보 8분 (500m)", note:"카라시비 미소라멘 · 금 11:00~21:30 · 식권 후 줄서기 · 연말 공지 미확인"},
+  {t:"19:30", id:"keyaki", name:"롯폰기힐스 게야키자카 일루미네이션", pri:"Must", leave:"20:24", move:27, via:"히비야선 六本木→茅場町 27분 (앞뒤 도보 포함) · Suica ¥180"},
+  {t:"21:00", id:"nobunaga", name:"멘야 노부나가 가야바초점 (저녁)", pri:"Want", until:"22:00", move:24, via:"도보 24분 (1.6km)", note:"✅ 21:00 예약 · 2명 · 카운터석 · 최대 1시간 30분 · 끝 시각 22:00은 추측"},
   {name:"숙소 도착", kind:"end"}],
-  focus:{title:"선택: 오리온즈를 <em>일루미네이션 뒤</em>로 옮길지", steps:[
-   "지금(추천): 아사쿠사 신사 15:45 → 긴자선 30분 → 오리온즈 16:15~16:42 카페타임 → 미타선 18분 → 시바공원 17:00",
-   "옮기면: 게야키자카 20:00 → 히비야선 25분 → 오리온즈 20:25~21:10 디너타임 → 히비야선 17분+도보 → 숙소 약 21:35"],
-   gain:"옮기면 오후에 약 50분이 생겨요(추측 70%). 뺀 센소지·아사쿠사 신사를 다시 넣을 수 있어요.",
-   alt:"다만 18시 뒤 디너타임은 1인 2주문(음료 포함)+서비스료 10%이고, 디너에도 파르페가 나오는지는 확인 못 했어요. 12/26(토)까지 영업이라 D2 밤도 가능은 해요."}},
- {id:"D2", date:"12/26(토)", title:"21_21을 빼고 신미술관을 43분 봐요", rows:[
+  focus:{title:"주의: 오리온즈에서 <em>16:42</em>에는 나서야 해요", steps:[
+   "갓파바시 15:49 출발 → 긴자선 26분 → 오리온즈 16:15~16:42 → 미타선 18분 → 시바공원 17:00",
+   "게야키자카 20:24 출발 → 히비야선 가야바초역 → 멘야 노부나가 20:51 도착, 21:00 예약 → 도보 24분 → 숙소 22:24"],
+   gain:"갓파바시에서 10분 일찍 나서면 오리온즈에 16:05쯤 도착해 여유가 10분 생겨요.",
+   alt:"오리온즈를 일루미네이션 뒤로 옮기는 안은 21:00 저녁 예약과 겹쳐서 뺐어요."}},
+ {id:"D2", date:"12/26(토)", title:"시티뷰 뒤에 에비스 일루미네이션을 보고 23:00쯤 숙소에 도착해요", rows:[
   {t:"08:40", tag:"first", name:"숙소 출발", kind:"start", move:16, via:"도보 16분 (1.1km)"},
   {t:"08:56", name:"코아미 신사 (부적)", pri:"Want", min:10, move:7, via:"도보 7분", note:"부적 줄이 길면 09:25 컷오프"},
   {t:"09:32", name:"유니슨 테일러 닌교초 (커피)", tag:"seat", pri:"Want", min:25, move:1, via:"도보 1분 → 닌교초역", note:"화~일 09:00~17:00 · 월 휴무"},
   {t:"10:00", name:"닌교초역 (72시간권 개시)", kind:"train", move:48, via:"히비야선→中目黒→도큐 도요코선 · 10:48 도착", note:"놓치면 10:11 출발 → 10:58 도착 · 도큐 구간은 개찰구 정산(추측 80%)"},
   {t:"11:00", id:"montsaint", tag:"gift", name:"몽상클레르", pri:"Must", min:10, move:9, via:"도보 9분", note:"살롱 휴업 · 포장만"},
   {t:"11:25", id:"paris", tag:"gift", name:"파리 세베이유", pri:"Want", min:10, move:22, via:"도큐 도요코선 自由が丘→渋谷 22분 · Suica ¥180"},
-  {t:"12:15", id:"onodera", name:"스시 긴자 오노데라 무스코 시부야 (점심)", pri:"Must", min:45, move:30, via:"한조몬선→난보쿠선 30분 (72시간권)"},
+  {t:"12:15", id:"onodera", name:"스시 긴자 오노데라 무스코 시부야 (점심)", hold:"예약 없음", pri:"Must", min:45, move:30, via:"한조몬선→난보쿠선 30분 (72시간권)", note:"12/26 예약 불가 · 미확정 · 줄이 길면 뒤 일정이 밀려요(추측)"},
   {t:"13:40", id:"dashi", tag:"gift", name:"다시 오쿠메 아자부다이힐스", pri:"Want", min:10, move:4, via:"도보 4분"},
   {t:"14:00", id:"fueguia", name:"푸에기아 1833", pri:"Hope", min:15, move:24, via:"도보 24분 (1.8km)"},
   {t:"14:50", id:"huls", name:"HULS Gallery", pri:"Want", min:30, move:10, via:"도보 10분"},
   {t:"15:30", id:"toraya", tag:"gift", name:"토라야 미드타운 (양갱 구입)", pri:"Want", min:10, move:15, via:"도보 15분 (1.0km)"},
   {t:"15:55", id:"nact", name:"국립신미술관 (로비·기획전)", pri:"Want", min:40, leave:"16:38", move:17, via:"도보 17분 (1.0km)", note:"10:00~18:00 (입장 17:30) · 12/28부터 연말 휴관"},
-  {t:"17:00", id:"ninomaru", name:"나나 니노마루테이 롯폰기힐스 (저녁)", pri:"Must", until:"18:00", move:0, via:"같은 롯폰기힐스", note:"✅ 예약 17:00 · 2명 · 사이쿄야키 코스 ¥4,500×2 당일 결제 · 서비스료 10%·오토시 ¥800 별도 · 18:40 종료 요청(가게 답 대기)"},
-  {t:"18:00", tag:"togo", name:"카눌레 드 키안티 (canelé de CHIANTI) · 디저트 픽업", pri:"Want", min:15, move:7, via:"도보 7분 (300m) → 모리미술관", note:"롯폰기힐스 노스타워 B1F · 매일 11:00~20:00 · 식당에서 도보 2분 (140m) · 남는 시간은 모리 정원 산책"},
+  {t:"17:00", id:"ninomaru", name:"나나 니노마루테이 롯폰기힐스 (저녁)", pri:"Must", until:"18:40", move:2, via:"도보 2분 (140m)", note:"✅ 예약 17:00 · 2명 · 사이쿄야키 코스 ¥4,500×2 당일 결제 · 서비스료 10%·오토시 ¥800 별도 · 18:40 종료를 요청했고 가게 답은 아직 없어요 · 늦어지면 뒤 카눌레 시간을 줄여요"},
+  {t:"18:42", tag:"togo", name:"카눌레 드 키안티 (canelé de CHIANTI) · 디저트 픽업", pri:"Want", min:10, move:7, via:"도보 7분 (300m) → 모리미술관", note:"저녁이 늦어질 때 쓰는 완충 시간 · 18:53까지 못 나서면 건너뛰어요 · 롯폰기힐스 노스타워 B1F · 매일 11:00~20:00"},
   {t:"19:00", id:"mori", name:"모리미술관 「Mariko Mori」", pri:"Must", min:45, move:0, via:"같은 건물", note:"✅ 결제"},
-  {t:"20:00", id:"cityview", name:"도쿄 시티뷰 「어린 왕자」", pri:"Must", until:"21:00", move:33, via:"히비야선 六本木→小伝馬町 33분", note:"✅ 결제 · 끝 시각은 추측"},
+  {t:"20:00", id:"cityview", name:"도쿄 시티뷰 「어린 왕자」", pri:"Must", min:45, move:29, via:"히비야선 六本木→恵比寿 29분 (앞뒤 도보 포함, 72시간권)", note:"✅ 결제 · 늦어도 21:14에는 나서요 · 22:00 마감까지 있으면 에비스는 못 봐요(추측)"},
+  {t:"21:43", id:"ebisu", name:"에비스 가든플레이스 일루미네이션", until:"22:13", move:47, via:"히비야선 恵比寿→小伝馬町 47분 (앞뒤 도보 포함, 72시간권)", note:"23:00 소등 · 약 30분 관람 · 무료"},
   {tag:"last", name:"숙소 도착", kind:"end"}],
-  focus:{title:"확정: 저녁 <em>나나 니노마루테이 17:00</em>", steps:[
-   "HULS 14:50~15:20 → 토라야 15:30~15:40 → 신미술관 15:55~16:38 → 저녁 17:00~18:00 → 롯폰기힐스 자유 18:00~18:55 → 모리 19:00",
-   "21_21은 일정에서 뺐어요"],
-   gain:"신미술관 15분→43분. 저녁 1시간 40분→1시간. 모리 전 자유 시간 55분.",
-   alt:"저녁은 18:40 종료로 요청해 뒀어요. 1시간 만에 끝내려면 코스 속도를 가게에 미리 말해야 해요(추측)."}},
+  focus:{title:"주의: 시티뷰에서 <em>21:14</em>에는 나서야 에비스를 봐요", steps:[
+   "저녁 17:00~18:40(요청) → 카눌레 18:42~18:53 → 모리미술관 19:00 → 시티뷰 20:00~21:14",
+   "롯폰기역 히비야선 21:25 → 에비스 가든플레이스 21:43~22:13 → 숙소 23:00쯤"],
+   gain:"저녁이 18:40을 넘기면 카눌레를 건너뛰고 모리미술관 19:00 입장을 지켜요.",
+   alt:"에비스를 빼면 시티뷰에서 바로 돌아와 21:47쯤 숙소에 도착해요."}},
  {id:"D3", date:"12/27(일)", title:"MKM을 빼서 야나카·이케부쿠로에 시간이 생겼어요", rows:[
   {t:"08:38", tag:"first", name:"숙소 출발", kind:"start", move:22, via:"히비야선 小伝馬町→上野 + 도보 약 22분 (72시간권, 추측)"},
   {t:"09:00", id:"murasaki", tag:"seat", name:"커피 무라사키 (珈琲紫)", pri:"Want", min:20, move:9, via:"도보 9분 (600m)", note:"매일 09:00~17:00 · 작은 가게라 대기 시 테이크아웃"},
   {t:"09:30", id:"nmwa", name:"국립서양미술관 (터너전+상설전)", pri:"Must", min:150, move:5, via:"도보 5분", note:"✅ 결제 · 권장 2시간 30분"},
-  {t:"12:00", id:"gyukatsu", name:"규카츠 모토무라 우에노 (점심)", pri:"Must", min:45, move:25, via:"도보 25분 (1.7km) · 버스 上58 19분"},
+  {t:"12:00", id:"gyukatsu", name:"규카츠 모토무라 우에노노모리 사쿠라테라스 본점 (점심)", pri:"Must", min:45, move:25, via:"도보 25분 (1.7km) · 버스 上58 19분", note:"✅ 12:00 예약 · 2명"},
   {t:"13:15", id:"nezu", name:"네즈 신사", pri:"Want", min:15, move:14, via:"도보 14분 (1.0km)"},
   {t:"14:00", id:"yanaka", name:"야나카 긴자", pri:"Hope", min:15, move:22, via:"도보+야마노테선 日暮里→池袋 21분 (Suica ¥210)"},
   {t:"15:02", id:"asagiri", tag:"togo", name:"아사기리 우유 (JR 이케부쿠로역)", pri:"Hope", min:8, move:3, via:"도보 3분 (동쪽 출구, 추측)"},
   {t:"15:13", id:"yodoike", name:"요도바시 이케부쿠로 (레이튼 Switch 2판)", pri:"Want", min:15, move:10, via:"도보 약 10분 (추측)", note:"¥7,520 · 없으면 숙소 도착 후 요도바시 Akiba(도보 14분, ~22:00)"},
   {t:"15:38", id:"pokemon", name:"포켓몬센터 메가도쿄", pri:"Must", min:30, move:2, via:"같은 건물 2F→1F (추측)"},
   {t:"16:22", id:"loft", name:"로프트 선샤인시티", pri:"Must", min:30, move:29, via:"유라쿠초선 東池袋→有楽町 29분"},
-  {t:"17:45", id:"tatsukichi", name:"쿠시아게 다쓰키치 히비야 (저녁)", pri:"Must", min:45, leave:"18:40", move:30, via:"유라쿠초선+유리카모메 25분 + 역 도보(추측)"},
+  {t:"17:45", id:"tatsukichi", name:"쿠시아게 다쓰키치 히비야 (저녁)", hold:"미확정", pri:"Must", min:45, leave:"18:40", move:28, via:"유라쿠초선 有楽町→豊洲 + 유리카모메 豊洲→市場前(Suica ¥190) · 市場前 1A 출구 도보 3분 · 19:08 도착", note:"예약 없음 · 18:10은 만석, 17:00은 거절한 시간 · 저녁이 정해지지 않으면 팀 버튼까지 이동 여유가 달라져요"},
   {t:"19:30", id:"timburton", name:"팀 버튼의 라비린스", pri:"Must", until:"20:15", move:40, via:"유리카모메·유라쿠초선 등 40분", note:"✅ 19:30 입장"},
   {tag:"last", name:"숙소 도착", kind:"end"}],
   focus:{title:"유지 추천: <em>아사기리 우유</em>는 그대로 둬요", steps:[
    "야나카 14:00~14:40 → 닛포리 → 야마노테선 → JR 이케부쿠로 15:02",
-   "아사기리 15:02~15:12 (역 안, 추가 이동 0분) → 포켓몬센터 15:23~16:20 → 로프트 16:22~17:16 → 다쓰키치 17:45"],
-   gain:"야나카 23분→40분, 포켓몬센터 43분→57분, 로프트 41분→54분. 이동은 52분→22분.",
+   "아사기리 15:02~15:10 → 요도바시 15:13~15:28 → 포켓몬센터 15:38~16:20 → 로프트 16:22~17:16 → 다쓰키치 17:45"],
+   gain:"머무는 시간은 야나카 40분, 포켓몬센터 42분, 로프트 54분이에요.",
    alt:"앉는 카페로 바꾸고 싶어도 노션 후보 중 D3 동선(우에노·야나카·이케부쿠로)에 있는 카페가 없어요. 새 카페 4곳도 모두 다른 동네예요."}},
  {id:"D4", date:"12/28(월)", title:"TOD'S·프라다를 빼고 저녁 전 디저트 픽업을 넣었어요", rows:[
   {t:"09:22", tag:"first", name:"숙소 출발", kind:"start", move:38, via:"히비야선→지요다선 약 38분 (72시간권) · 表参道역 근처", note:"역~가게 도보는 추측"},
@@ -226,7 +231,7 @@ const DAYS = [
   {t:"11:18", id:"cdg", name:"꼼데가르송 아오야마", pri:"Must", min:15, move:7, via:"도보 7분"},
   {t:"11:40", id:"sousou", name:"소우소우", pri:"Must", min:15, move:8, via:"도보 8분"},
   {t:"12:04", id:"foundmuji", name:"파운드 무지 아오야마", pri:"Must", min:15, move:1, via:"도보 1분"},
-  {t:"12:20", id:"mercer", name:"머서 브런치 (점심)", pri:"Must", min:45, move:1, via:"도보 1분"},
+  {t:"12:30", id:"mercer", name:"머서 브런치 (점심)", pri:"Must", min:45, move:1, via:"도보 1분", note:"✅ 12:30 예약 · 2명"},
   {t:"13:20", id:"herme", tag:"gift", name:"피에르 에르메 아오야마 (구입)", pri:"Want", min:10, move:8, via:"도보 8분"},
   {t:"13:40", id:"omohills", name:"오모테산도 힐즈", pri:"Want", min:15, move:5, via:"도보 5분"},
   {t:"14:00", id:"rinkan", name:"RINKAN 하라주쿠", pri:"Must", min:15, move:3, via:"도보 3분", note:"12/28 영업 미확정"},
@@ -255,7 +260,7 @@ const DAYS = [
   {t:"08:30", tag:"first", name:"체크아웃·짐 맡기기", min:5, move:19, via:"히비야선 小伝馬町→東銀座 19분 (72시간권 유효)"},
   {t:"09:00", id:"glitch", tag:"seatq", name:"글릿치 커피 긴자", pri:"Must", min:25, move:18, via:"도보 18분 (1.3km)"},
   {t:"09:55", id:"forum", name:"도쿄 국제포럼 (선택)", pri:"Want", min:15, leave:"10:10", move:9, via:"도보 9분", note:"15분이면 충분 · 나머지는 카네다 줄 서기 전 여유"},
-  {t:"10:45", id:"kaneda", name:"카네다 츠케멘 (줄 서기 → 11:00 오픈)", pri:"Must", min:45, move:6, via:"도보 6분"},
+  {t:"10:45", id:"kaneda", name:"카네다 츠케멘 (줄 서기 → 11:00 오픈)", hold:"미확정", pri:"Must", min:45, move:6, via:"도보 6분", note:"예약 불가라 줄 서서 들어가요"},
   {t:"11:45", id:"tradmans", name:"TRADMAN'S 분재", pri:"Want", min:10, move:9, via:"도보 9분"},
   {t:"12:05", id:"akomeya", tag:"gift", name:"아코메야 루미네 유라쿠초", pri:"Must", min:15, move:9, via:"도보 9분"},
   {t:"12:30", id:"higashiya", tag:"gift", name:"히가시야 긴자 (구입)", pri:"Must", min:15, move:5, via:"도보 5분"},
@@ -299,9 +304,11 @@ const INFO = {
  nact:{d:"구로카와 기쇼 설계. 물결치는 유리 외벽과 거꾸로 선 원뿔 위 카페. 소장품 없이 기획전만 열고 로비는 무료.", m:"0x60188b7bf6ceeb3f:0x4025f2eaf2aa9d18"},
  tensoso:{d:"롯폰기힐스의 덴푸라(튀김) 코스. 모리미술관 전 저녁. 아직 예약 전이에요.", m:"https://www.google.com/maps/search/?api=1&query=%E5%A4%A9%E8%92%BC%E3%80%85+%E5%85%AD%E6%9C%AC%E6%9C%A8"},
  mori:{d:"롯폰기힐스 모리타워 53층 현대미술관. 전시 「Mariko Mori: All That Shines」. 결제 완료.", m:"0x60188b770f429483:0xff33d131dc8d6e9"},
+ nobunaga:{d:"가야바초역 3번 출구에서 도보 1분인 닭육수 라멘집. 12/25 21:00 2명 카운터석 예약.", m:"0x6018899c892f0973:0xbc118aadcbda840"},
+ ebisu:{d:"에비스 가든플레이스의 겨울 조명. 센터광장 바카라 샹들리에는 11:00~23:00, 거리 조명은 16:00~23:00. 2027/1/11까지.", m:"0x60188bb90c2f0ecf:0x8d544d279d265b30"},
  cityview:{d:"모리타워 52층 실내 전망대. 「어린 왕자」 이벤트 페어권. 결제 완료.", m:"q:東京シティビュー"},
  nmwa:{d:"르 코르뷔지에 설계 세계유산 건물. 터너전과 상설전(모네 등). 앞마당에 로댕 「지옥의 문」.", m:"0x60188e9cfa41cc7f:0xbb23dcd494e13c8b"},
- gyukatsu:{d:"겉만 튀긴 레어 소고기 커틀릿을 개인 화로에 구워 먹는 규카츠 전문점. 우에노 사쿠라테라스 본점.", m:"q:牛かつもと村 上野の森さくらテラス本店"},
+ gyukatsu:{d:"겉만 튀긴 레어 소고기 커틀릿을 개인 화로에 구워 먹는 규카츠 전문점. 우에노노모리 사쿠라테라스 본점.", m:"0x60188f6850da1d63:0xa66ca76a0c4a92f0"},
  nezu:{d:"약 1,900년 역사의 신사. 주홍 도리이 터널(오토메 이나리)과 옻칠 본전(중요문화재).", m:"q:根津神社"},
  yanaka:{d:"옛 도쿄 골목 상점가. 노을 계단 '유야케단단', 멘치카츠 군것질, 고양이 마을로 유명해요.", m:"q:谷中銀座商店街"},
  asagiri:{d:"아사기리 고원 우유 스탠드. 병우유·커피우유·팬케이크 샌드. JR 이케부쿠로역 북쪽 개찰구 앞에서 서서 마셔요.", m:"https://maps.app.goo.gl/2AT2YuW9QwDaG48B8"},
@@ -357,10 +364,10 @@ const INFO = {
 const XY = {
  "게이세이 액세스 특급 (공항제2빌딩역)":"35.772,140.3929", "히가시니혼바시역":"35.6922,139.7848", "숙소 짐 맡기기":"35.69148,139.77518", utan:"35.69746,139.7855",
  sabo:"35.69838,139.78405", xmas:"35.6575,139.7488", azabudai:"35.66154,139.74083", keyaki:"35.6595,139.7297",
- "키칸보우 간다 본점 (저녁)":"35.6937,139.77241", "숙소 도착":"35.69148,139.77518", "코아미 신사 (부적)":"35.68412,139.78046", "유니슨 테일러 닌교초 (커피)":"35.6869654,139.7824564",
+ "숙소 도착":"35.69148,139.77518", "코아미 신사 (부적)":"35.68412,139.78046", "유니슨 테일러 닌교초 (커피)":"35.6869654,139.7824564",
  "닌교초역 (72시간권 개시)":"35.68634,139.78234", paris:"35.60696,139.66657", onodera:"35.6581,139.70014", toraya:"35.66624,139.73077",
  ninomaru:"35.66166,139.72954", "카눌레 드 키안티 (canelé de CHIANTI) · 디저트 픽업":"35.66185,139.73017", cityview:"35.66007,139.72929", murasaki:"35.71673,139.7805",
- gyukatsu:"35.71212,139.77455", nezu:"35.71997,139.76066", yanaka:"35.7277,139.76572", asagiri:"35.73113,139.7114",
+ nezu:"35.71997,139.76066", yanaka:"35.7277,139.76572", asagiri:"35.73113,139.7114",
  yodoike:"35.73014,139.71204", pokemon:"35.72891,139.71932", loft:"35.72971,139.71871", tatsukichi:"35.67361,139.75899",
  sunny:"35.66571,139.71621", cdg:"35.66422,139.71372", mercer:"35.66319,139.70991", herme:"35.66278,139.70968",
  rinkan:"35.6697,139.70777", littlenap:"35.67209,139.69059", foodshow:"35.65811,139.69863", benzaiten:"35.66977,139.76418",
@@ -393,6 +400,7 @@ function compute(day){
   day.bad=stops.filter(x=>x.flag==="bad").length;
   day.warn=stops.filter(x=>x.flag==="warn").length;
   day.count=stops.length;
+  day.hold=r.filter(x=>x.hold).length;
 }
 
 function strip(day){
@@ -418,14 +426,14 @@ function table(day){
     else if(x.kind==="train") stay='<span class="note">열차</span>';
     else if(x.kind==="pass"||x.kind==="end") stay='<span class="note">도착</span>';
     else{
-      const label=x.flag==="bad"?"성립 안 함":x.flag==="warn"?(x.slack!==null&&x.slack<5&&x.stay>=x.min?`열차 여유 ${x.slack}분`:`최소 ${x.min}분`):"충분";
+      const label=x.flag==="bad"?"성립 안 함":x.flag==="warn"?(x.slack!==null&&x.slack<5&&x.stay>=x.min?`빡빡 · 여유 ${x.slack}분`:`최소 ${x.min}분`):"충분";
       stay=`<div class="stay ${x.flag}"><span class="bar" style="width:${Math.max(4,Math.round(Math.max(x.stay,0)/max*90))}px"></span><b>${x.stay}분</b></div><span class="flag ${x.flag}">${label}</span>`;
     }
     const mv=x.kind==="end"?"":`<span class="mv">${x.move}분</span><div class="via">${esc(x.via)}</div>`;
     const lv=x.leave?`<div class="note">${x.leave} 출발${x.slack!==null?` · 여유&nbsp;${x.slack}분`:""}</div>`:x.until?`<div class="note">~${x.until}</div>`:"";
     const info=INFO[x.id], pic=IMG[x.id];
     const thumb=x.id?`<span class="thumb">${pic?`<img src="${esc(pic)}" alt="" width="64" height="64" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</span>`:"";
-    const tag=x.tag?`<span class="tag ${x.tag}">${TAGS[x.tag]}</span>`:"";
+    const tag=(x.tag?`<span class="tag ${x.tag}">${TAGS[x.tag]}</span>`:"")+(x.hold?`<span class="tag hold">${esc(x.hold)}</span>`:"");
     const map=info?`<a class="mapbtn" href="${esc(mapUrl(info.m))}" target="_blank" rel="noopener" aria-label="${esc(x.name)} 구글맵 (새 탭)">구글맵 ↗</a>`:"";
     const more=info?`<details class="more"><summary>소개</summary><p>${esc(info.d)}</p></details>`:"";
     return `<tr><td class="t">${x.t}${lv}</td><th scope="row"><div class="place">${thumb}<div>${esc(x.name)}${x.pri?`<span class="pri ${x.pri}">${x.pri}</span>`:""}${tag}${map}${x.note?`<div class="note">${esc(x.note)}</div>`:""}${more}</div></div></th><td>${stay}</td><td>${mv}</td></tr>`;
@@ -438,12 +446,12 @@ function table(day){
 
 DAYS.forEach(compute);
 document.getElementById("summary").innerHTML=DAYS.map(d=>`<div class="sum"><b>${d.id} ${d.date}</b>
-  <div class="n">${d.bad+d.warn}<small>곳 부족</small></div>
-  <div class="verdict">${d.count}곳 · 이동 ${dur(d.moveSum)}${d.bad?` · <span class="flag bad">성립 안 함 ${d.bad}</span>`:""}</div></div>`).join("");
+  <div class="n">${d.bad+d.warn}<small>곳 여유 부족</small></div>
+  <div class="verdict">${d.count}곳 · 이동 ${dur(d.moveSum)}${d.bad?` · <span class="flag bad">성립 안 함 ${d.bad}</span>`:""}${d.hold?` · <span class="flag warn">미확정 ${d.hold}곳</span>`:""}</div></div>`).join("");
 document.getElementById("days").innerHTML=DAYS.map(d=>`<section class="day" aria-labelledby="h-${d.id}">
   <div class="dayhead"><div class="label">${d.id} · ${d.date}</div><h2 id="h-${d.id}">${esc(d.title)}</h2>
   <div class="chips"><span class="chip">장소 ${d.count}곳</span><span class="chip">이동 합계 ${dur(d.moveSum)}</span>
-  ${d.bad?`<span class="chip bad">성립 안 함 ${d.bad}곳</span>`:""}${d.warn?`<span class="chip warn">짧음 ${d.warn}곳</span>`:""}</div></div>
+  ${d.bad?`<span class="chip bad">성립 안 함 ${d.bad}곳</span>`:""}${d.warn?`<span class="chip warn">여유 부족 ${d.warn}곳</span>`:""}${d.hold?`<span class="chip warn">미확정 ${d.hold}곳</span>`:""}</div></div>
   ${strip(d)}${table(d)}
   <div class="focus"><h3>${d.focus.title}</h3><ol>${d.focus.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
   <p class="gain">${esc(d.focus.gain)}</p><p class="alt">${esc(d.focus.alt)}</p></div></section>`).join("");
@@ -469,7 +477,7 @@ function showNext(){
   shown=i+"/"+!!pick;
   const {d,x,p}=COURSE[i];
   $("-label").textContent=pick?`고른 코스 · ${d.id}`:`다음 코스 · ${d.id} ${d.date}`;
-  $("-name").textContent=`${x.t} ${x.name}`;
+  $("-name").textContent=`${x.t} ${x.name}${x.hold?` · ${x.hold}`:""}`;
   $("-sub").textContent=p?`${p.stay>0?fmt(p.a+p.stay):p.t} 출발 · ${p.via}`:"";
   $("-go").href=dirUrl(COURSE[i]); $("-go").setAttribute("aria-label",`${x.name} 구글맵 길찾기 (새 탭)`);
   $("-prev").disabled=i===0; $("-next").disabled=i===COURSE.length-1; $("-now").hidden=!pick;
