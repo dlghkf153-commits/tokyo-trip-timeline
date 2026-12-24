@@ -14,7 +14,7 @@
   --text-strong:#17202b; --text-body:#4a5666; --text-muted:#626c7a;
   --accent:#1356f0; --accent-weak-bg:#edf2ff; --accent-weak-fg:#0d3ba8;
   --bar:#b1b9c3; --move:#dbe6ff;
-  --danger:#e5384a; --danger-bg:#fdecee; --warning:#c66c00; --warning-bar:#f58a07; --warning-bg:#fef3e6; --success:#0a8754;
+  --danger:#e5384a; --danger-bg:#fdecee; --warning:#c66c00; --warning-bar:#f2b200; --warning-bg:#fef3e6; --success:#0a8754;
   --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
 }
 *{box-sizing:border-box}
@@ -52,13 +52,14 @@ caption{text-align:left;font-size:13px;color:var(--text-muted);padding:0 0 8px;c
 th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
 thead th{font-size:12px;font-weight:600;color:var(--text-muted);background:var(--bg);position:sticky;top:0}
 tbody th{font-weight:600;color:var(--text-strong)}
-td.t{white-space:nowrap;color:var(--text-strong);font-weight:600}
+td.t{white-space:nowrap;color:var(--text-strong);font-weight:600;font-size:15px;padding-right:24px}
+td.t .flag{display:block}
+thead th:last-child{width:36%}
+.dur{font-weight:500;color:var(--text-body)}
 .pri{font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--surface);margin-left:6px;white-space:nowrap}
 .pri.Must{background:var(--accent-weak-bg);color:var(--accent-weak-fg)}
-.stay{display:flex;align-items:center;gap:8px;min-width:150px}
-.stay .bar{height:8px;border-radius:4px;background:var(--bar)}
-.stay.warn .bar{background:var(--warning-bar)} .stay.bad .bar{background:var(--danger)}
-.stay b{font-weight:600;color:var(--text-strong);white-space:nowrap}
+.light{display:inline-block;width:11px;height:11px;border-radius:50%;margin-left:7px;box-shadow:inset 0 0 0 1px rgba(23,32,43,.16);print-color-adjust:exact}
+.light.ok{background:var(--success)} .light.warn{background:var(--warning-bar)} .light.bad{background:var(--danger)}
 .flag{font-size:12px;font-weight:600;white-space:nowrap}
 .flag.warn{color:var(--warning)} .flag.bad{color:var(--danger)} .flag.ok{color:var(--success)}
 .place{display:flex;gap:12px;align-items:flex-start}
@@ -99,9 +100,9 @@ html{scroll-padding-bottom:6.5rem} body{padding-bottom:48px}
 @container (width < 640px){
   table{min-width:0} thead{display:none}
   table,tbody,th,td,caption{display:block}
-  tr{display:grid;grid-template-columns:52px 1fr;column-gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
-  td.t{grid-row:span 3} th,td{border:0;padding:2px 0;min-width:0}
-  td.t .note{white-space:normal;word-break:keep-all;font-size:12px;font-weight:500}
+  tr{display:block;padding:12px 0;border-bottom:1px solid var(--border)}
+  th,td{border:0;padding:3px 0;min-width:0} td:empty{display:none}
+  td.t .flag{display:inline;margin-left:8px}
   .place>div{min-width:0;overflow-wrap:anywhere} .thumb{width:48px;height:48px}
 }
 @media print{
@@ -115,12 +116,13 @@ html{scroll-padding-bottom:6.5rem} body{padding-bottom:48px}
 <main>
   <p class="meta">기준 2026-12-24 · 예약 메일과 대조한 최신 일정 · 이동 시간은 구글맵 도보·대중교통 값</p>
   <h1>D1 오리온즈와 D3 서양미술관만 빡빡하고 나머지는 시간이 맞아요</h1>
-  <p class="lead">머무는 시간 = 다음 장소 도착 시각 − 이 장소 도착 시각 − 이동 시간. 빡빡하면 주황, 0분 미만이면 빨강이에요. 식사 4곳(우탄비요리·스시 오노데라·다쓰키치·카네다)은 아직 미확정이에요.</p>
+  <p class="lead">시간은 도착-출발(머무는 시간) 순서예요. 출발은 다음 장소에 제때 닿으려면 나서야 하는 시각이에요. 초록은 충분, 노랑은 빡빡, 빨강은 시간이 안 맞는 곳이에요. 식사 4곳(우탄비요리·스시 오노데라·다쓰키치·카네다)은 아직 미확정이에요.</p>
   <div class="summary" id="summary"></div>
   <div class="legend">
     <span><i style="background:var(--bar)"></i>머무는 시간</span>
-    <span><i style="background:var(--warning-bar)"></i>빡빡함 (최소 체류보다 짧거나 여유 5분 미만)</span>
-    <span><i style="background:var(--danger)"></i>성립 안 함</span>
+    <span><span class="light ok" style="margin:0 6px 0 0"></span>충분</span>
+    <span><span class="light warn" style="margin:0 6px 0 0"></span>빡빡함 (최소 체류보다 짧거나 여유 5분 미만)</span>
+    <span><span class="light bad" style="margin:0 6px 0 0"></span>성립 안 함</span>
     <span><i style="background:var(--move)"></i>이동</span>
     <span><i style="background:repeating-linear-gradient(135deg,var(--move) 0 4px,#fff 4px 8px)"></i>열차·여유</span>
   </div>
@@ -245,30 +247,29 @@ const DAYS = [
    "2곳만 남기면 곳당 약 35분. RINKAN은 12/28 영업 미확정(55%)이고, 구글맵 검색엔 「RINKAN LAB 原宿店」·「RINKAN HARAJUKU SILVER」만 나와 1순위 컷 후보예요"],
    gain:"TOD'S·프라다 삭제(프라다는 가는 길에 외관). 필로커피아 20분→49분. 시부야 3곳 26~28분 유지, 스탠다드 30분→17분, 푸드쇼 10분, 비프키친 여유 5분.",
    alt:"Acid Coffee(요요기우에하라)는 도미가야에서 시부야 반대 방향이라 이동이 약 25분 더 들어요(추측 70%). 넣으면 시부야 쇼핑이 다시 줄어요."}},
- {id:"D5", date:"12/29(화)", title:"CA4LA를 빼고 숙소로 바로 가서 열차 여유가 18분이 됐어요", rows:[
+ {id:"D5", date:"12/29(화)", title:"15:37 직통을 타서 나리타 T3에 출발 3시간 전쯤 도착해요", rows:[
   {t:"08:30", tag:"first", name:"체크아웃·짐 맡기기", min:5, move:19, via:"히비야선 小伝馬町→東銀座 19분 (72시간권 유효)"},
-  {t:"09:00", id:"glitch", tag:"seatq", name:"글릿치 커피 긴자", pri:"Must", min:25, move:18, via:"도보 18분 (1.3km)"},
-  {t:"09:55", id:"forum", name:"도쿄 국제포럼 (선택)", pri:"Want", min:15, leave:"10:10", move:9, via:"도보 9분", note:"15분이면 충분 · 나머지는 카네다 줄 서기 전 여유"},
+  {t:"09:00", id:"glitch", tag:"seatq", name:"글릿치 커피 긴자", pri:"Must", min:25, move:10, via:"도보 10분 (700m)"},
+  {t:"10:00", id:"itoya", tag:"gift", name:"이토야 긴자 본점 (문구·선물)", pri:"Want", min:20, move:15, via:"도보 15분 (1.0km)", note:"평일 10:00 오픈 · 12/29 별도 공지 없음"},
   {t:"10:45", id:"kaneda", name:"카네다 츠케멘 (줄 서기 → 11:00 오픈)", hold:"미확정", pri:"Must", min:45, move:6, via:"도보 6분", note:"예약 불가라 줄 서서 들어가요"},
   {t:"11:45", id:"tradmans", name:"TRADMAN'S 분재", pri:"Want", min:10, move:9, via:"도보 9분"},
   {t:"12:05", id:"akomeya", tag:"gift", name:"아코메야 루미네 유라쿠초", pri:"Must", min:15, move:9, via:"도보 9분"},
   {t:"12:30", id:"higashiya", tag:"gift", name:"히가시야 긴자 (구입)", pri:"Must", min:15, move:5, via:"도보 5분"},
   {t:"13:00", id:"uniqlo", name:"유니클로 도쿄", pri:"Must", min:20, move:1, via:"도보 1분"},
   {t:"13:30", id:"muji", name:"무인양품 긴자", pri:"Must", min:20, move:6, via:"도보 6분"},
-  {t:"14:05", id:"shizuka", tag:"gift", name:"시즈카 양과자점 (쿠키 구입)", pri:"Must", min:10, move:6, via:"도보 6분"},
-  {t:"14:26", id:"west", tag:"gift", name:"웨스트 긴자본점 (구입)", pri:"Want", min:10, move:5, via:"도보 5분"},
-  {t:"14:50", id:"benzaiten", tag:"togo", name:"벤자이텐 GINZA SIX B2F", pri:"Must", min:5, move:18, via:"긴자선 銀座→三越前 4분 + 도보 14분 = 18분 · Suica ¥180 (히비야선은 22분)"},
-  {t:"15:16", name:"숙소 짐 찾기", min:5, leave:"15:30", move:15, via:"도보 15분 (1.0km) → 15:45 히가시니혼바시역"},
-  {t:"16:03", name:"도에이 아사쿠사선 직통 쾌속 (히가시니혼바시)", kind:"train", move:89, via:"17:32 공항제2빌딩 → T3 도보 약 15분"},
-  {t:"17:32", name:"나리타 공항제2빌딩역", kind:"pass", move:15, via:"T3 도보 약 15분"},
-  {t:"17:47", name:"T3 면세 환급·체크인·짐 맡기기", min:20, move:3, via:"같은 층 2F", note:"제주항공 체크인·짐 마감 18:50 (출발 60분 전)"},
-  {t:"18:10", name:"T3 푸드코트 (저녁)", pri:"Must", min:35, move:5, via:"보안검사장으로", note:"2F 보안검사 전 · 대부분 05:00~21:00 L.O. · 마쓰야 24시간"},
-  {t:"18:50", tag:"last", name:"출국 심사 → 19:50 출발", kind:"end"}],
-  focus:{title:"참고: 국제포럼은 <em>빼도 남는 시간이 안 생겨요</em>", steps:[
-   "글릿치 09:00~09:37 → 국제포럼 09:55~10:10 → 카네다 10:45 줄 서기",
-   "카네다는 11:00 오픈이라 줄 서는 시각이 고정이에요. 포럼을 빼면 그 시간은 글릿치에 더 앉아 있는 시간이 될 뿐이에요"],
-   gain:"CA4LA를 빼서 숙소 도착 15:30→15:16, 짐 찾기 10분→14분, 열차 여유 8분→18분.",
-   alt:"CA4LA(GINZA SIX 4F)는 선택 항목으로 남겨 뒀어요. 들르면(벤자이텐 5분·CA4LA 10분) 숙소 도착이 약 15:25라 짐 찾을 시간이 5분으로 줄어요(15:30 출발 유지 기준). 16:03을 놓쳐도 16:26 액세스 특급이 17:35에 도착해요(노션 기준, 3분 차이)."}}
+  {t:"14:05", id:"shizuka", tag:"gift", name:"시즈카 양과자점 (쿠키 구입)", pri:"Must", min:10, move:3, via:"도보 3분 (B2F까지)"},
+  {t:"14:23", id:"benzaiten", tag:"togo", name:"벤자이텐 GINZA SIX B2F", pri:"Must", min:5, move:18, via:"긴자선 銀座→三越前 4분 + 도보 14분 = 18분 · Suica ¥180 (히비야선은 22분)"},
+  {t:"14:49", name:"숙소 짐 찾기", min:5, leave:"15:10", move:15, via:"도보 15분 (1.0km) → 15:25 히가시니혼바시역"},
+  {t:"15:37", name:"에어포트 쾌특 직통 (히가시니혼바시)", kind:"train", move:59, via:"16:36 공항제2빌딩 → T3 도보 약 15분 · Suica ¥1,372"},
+  {t:"16:36", name:"나리타 공항제2빌딩역", kind:"pass", move:15, via:"T3 도보 약 15분"},
+  {t:"16:51", name:"T3 면세 세관 확인·체크인·짐 맡기기", min:20, move:3, via:"같은 층 2F", note:"면세 세관 확인은 짐 맡기기 전에 · 제주항공 체크인·짐 마감 18:50 (출발 60분 전)"},
+  {t:"17:35", name:"T3 푸드코트 (저녁)", pri:"Must", min:30, move:5, via:"보안검사장으로", note:"2F 보안검사 전 · 대부분 05:00~21:00 L.O. · 보안검사 혼잡 예고 17:00~19:00라 18:10에는 줄 서기"},
+  {t:"18:10", until:"19:50", tag:"last", name:"출국 심사 → 19:50 출발", kind:"end"}],
+  focus:{title:"참고: <em>15:37 직통</em>을 타면 공항에 56분 일찍 도착해요", steps:[
+   "시즈카 14:05~14:20 → 벤자이텐 14:23~14:31 → 숙소 14:49 (짐 찾기)",
+   "숙소 15:10 출발 → 역 15:25 → 15:37 에어포트 쾌특 → T3 16:51 (출발 2시간 59분 전)"],
+   gain:"웨스트를 빼서 숙소 도착 15:16→14:49, T3 도착 17:47→16:51.",
+   alt:"15:37을 놓치면 15:53(다카사고 환승, 17:09 도착)이나 16:03 직통(17:32 도착)을 타요. CA4LA(GINZA SIX 4F)는 선택 항목으로 남겨 뒀어요. 들르면 숙소 도착이 약 15:00예요."}}
 ];
 
 // 장소 소개(d)와 구글맵(m). m: 0x로 시작하면 장소 ID, q:로 시작하면 검색어, 그 밖엔 전체 주소
@@ -335,7 +336,7 @@ const INFO = {
  standard:{d:"다이소가 만든 한 단계 위 생활용품 브랜드. ¥300~1,000대 심플한 물건.", m:"0x60188b9e17eef903:0xd264c9983ecf5eb4"},
  beefkitchen:{d:"와규 야키니쿠 코스. D4 저녁. 12/28(월) 20:15 2명 예약 확정(2시간제), 식사비는 당일 현장 결제.", m:"0x60188b556f57c239:0x5ac83afd5c7b54c1"},
  glitch:{d:"진보초 본점으로 유명한 스페셜티 커피 긴자점. 산미 있는 라이트 로스팅 핸드드립. 8:00~18:00. 좌석 수는 확인 못 했어요.", m:"0x60188bfa45634c13:0x6abbdc48213cb890"},
- forum:{d:"라파엘 비뇰리 설계(1997년 개관). 배 모양 유리 홀(유리동)과 철골 천장. 무료로 들어가 둘러보는 건축 명소.", m:"0x60188b501cfffc77:0x91e4dbc9873d06a"},
+ itoya:{d:"1904년 문 연 긴자 문구 전문점. 빨간 클립 간판이 상징. 편지지·카드·필기구 같은 문구를 층별로 골라 선물로 사기 좋아요.", m:"0x60188be4000a0029:0x8a7da075396968c0"},
  kaneda:{d:"초극태면 츠케멘(찍어 먹는 라멘) 가게. 스다치 다시마물 츠케멘 추천. 예약이 안 돼 오픈 전 줄 서기.", m:"0x60188bb07ceb0f9b:0x98e4c946bb6b2c4"},
  tradmans:{d:"현대 분재 가게(마루노우치). 작은 분재·화분. 흙 묻은 식물은 한국 반입이 어려워 화분·도구 위주로 봐요.", m:"0x60188b0c83d90873:0x32b26110d98c0530"},
  akomeya:{d:"쌀과 일본 식재료·주방잡화 편집숍. 조미료·밥 친구·그릇이 선물용 인기.", m:"0x60188b64d4a97f21:0x5358dd94aa13eab5"},
@@ -343,7 +344,6 @@ const INFO = {
  uniqlo:{d:"긴자 마로니에 게이트의 유니클로 플래그십(헤르조그 앤 드 뫼롱 설계). 도쿄 한정 티셔츠.", m:"0x60188be5ac9444e1:0x3be1b0c166da508b"},
  muji:{d:"무인양품 세계 기함점. 호텔·식당·베이커리가 함께 있고 일본 한정 상품이 많아요.", m:"0x60188baa38aecf7d:0xab5a3452172b5f9"},
  shizuka:{d:"자연 재료 쿠키 가게. 계절 한정 쿠키캔이 선물로 인기, 인기 품목은 빨리 품절. 포장 판매만 해요.", m:"0x60188b818a266a03:0xfdd10fd7dcfef1ec"},
- west:{d:"1947년 문 연 긴자 노포 양과자점·찻집. 리프파이·시폰케이크가 선물로 유명. 이번엔 매점에서 구입만.", m:"0x60188bef2e27b899:0x27dc0c57eaef8dba"},
  benzaiten:{d:"제철 과일 찹쌀떡(후르츠 다이후쿠) 가게. 딸기 추천. 당일 섭취라 공항·기내에서 먹어요.", m:"q:覚王山フルーツ大福 弁才天 GINZA SIX"},
  ca4la:{d:"일본 모자 브랜드. 디자인·핏이 다양해 직접 써 보기 좋아요. 시간 남으면 들르는 곳.", m:"0x60188be637077943:0x809c36bca65bd68c"}
 };
@@ -360,10 +360,10 @@ const XY = {
  yodoike:"35.73014,139.71204", pokemon:"35.72891,139.71932", loft:"35.72971,139.71871", tatsukichi:"35.67361,139.75899",
  sunny:"35.66571,139.71621", cdg:"35.66422,139.71372", mercer:"35.66319,139.70991", herme:"35.66278,139.70968",
  rinkan:"35.6697,139.70777", littlenap:"35.67209,139.69059", foodshow:"35.65811,139.69863", benzaiten:"35.66977,139.76418",
- "숙소 짐 찾기":"35.69148,139.77518", "도에이 아사쿠사선 직통 쾌속 (히가시니혼바시)":"35.6922,139.7848", "나리타 공항제2빌딩역":"35.772,140.3929", "T3 면세 환급·체크인·짐 맡기기":"35.77883,140.38467",
+ "숙소 짐 찾기":"35.69148,139.77518", "에어포트 쾌특 직통 (히가시니혼바시)":"35.6922,139.7848", "나리타 공항제2빌딩역":"35.772,140.3929", "T3 면세 세관 확인·체크인·짐 맡기기":"35.77883,140.38467",
  "T3 푸드코트 (저녁)":"35.77883,140.38467", "출국 심사 → 19:50 출발":"35.77883,140.38467"
 };
-const IMG = Object.fromEntries(["utan", "sabo", "jinja", "orions", "keyaki", "philo", "xmas", "montsaint", "paris", "onodera", "dashi", "fueguia", "sensoji", "azabudai", "huls", "toraya", "d2121", "nact", "tensoso", "mori", "cityview", "nmwa", "gyukatsu", "nezu", "yanaka", "asagiri", "pokemon", "loft", "tatsukichi","tods", "prada", "sunny", "cdg", "sousou", "foundmuji", "mercer", "herme", "kindal", "2nd", "ragtag", "omohills", "beams", "nubian", "littlenap", "lostfound", "dishes", "monocle", "puebco", "freaks", "vv", "standard", "beefkitchen", "glitch", "forum", "kaneda", "tradmans", "akomeya", "higashiya", "uniqlo", "muji", "shizuka", "west", "ca4la"].map(k=>[k,`thumbs/${k}.jpg`]));
+const IMG = Object.fromEntries(["utan", "sabo", "jinja", "orions", "keyaki", "philo", "xmas", "montsaint", "paris", "onodera", "dashi", "fueguia", "sensoji", "azabudai", "huls", "toraya", "d2121", "nact", "tensoso", "mori", "cityview", "nmwa", "gyukatsu", "nezu", "yanaka", "asagiri", "pokemon", "loft", "tatsukichi","tods", "prada", "sunny", "cdg", "sousou", "foundmuji", "mercer", "herme", "kindal", "2nd", "ragtag", "omohills", "beams", "nubian", "littlenap", "lostfound", "dishes", "monocle", "puebco", "freaks", "vv", "standard", "beefkitchen", "glitch", "kaneda", "tradmans", "akomeya", "higashiya", "uniqlo", "muji", "shizuka", "ca4la"].map(k=>[k,`thumbs/${k}.jpg`]));
 
 const toM=s=>{const [h,m]=s.split(":").map(Number);return h*60+m};
 const fmt=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(((m%60)+60)%60).padStart(2,"0");
@@ -408,28 +408,22 @@ function strip(day){
 }
 
 function table(day){
-  const max=Math.max(...day.rows.filter(x=>x.stay>0).map(x=>x.stay));
   const rows=day.rows.map(x=>{
-    let stay="";
-    if(x.kind==="start") stay='<span class="note">출발</span>';
-    else if(x.kind==="train") stay='<span class="note">열차</span>';
-    else if(x.kind==="pass"||x.kind==="end") stay='<span class="note">도착</span>';
-    else{
-      const label=x.flag==="bad"?"성립 안 함":x.flag==="warn"?(x.slack!==null&&x.slack<5&&x.stay>=x.min?`빡빡 · 여유 ${x.slack}분`:`최소 ${x.min}분`):"충분";
-      stay=`<div class="stay ${x.flag}"><span class="bar" style="width:${Math.max(4,Math.round(Math.max(x.stay,0)/max*90))}px"></span><b>${x.stay}분</b></div><span class="flag ${x.flag}">${label}</span>`;
-    }
+    // 신호등: 노랑·빨강만 이유를 글로 붙인다
+    const why=x.flag==="bad"?"성립 안 함":x.flag==="warn"?(x.slack!==null&&x.slack<5&&x.stay>=x.min?`여유 ${x.slack}분`:`최소 ${x.min}분`):"";
+    const light=x.stay===null?"":`<span class="light ${x.flag}" role="img" aria-label="${{ok:"충분",warn:"빡빡함",bad:"성립 안 함"}[x.flag]}"></span>${why?`<span class="flag ${x.flag}">${why}</span>`:""}`;
     const mv=x.kind==="end"?"":`<span class="mv">${x.move}분</span><div class="via">${esc(x.via)}</div>`;
-    const lv=x.leave?`<div class="note">${x.leave} 출발${x.slack!==null?` · 여유&nbsp;${x.slack}분`:""}</div>`:x.until?`<div class="note">~${x.until}</div>`:"";
+    const time=x.stay!==null?`${x.t}-${fmt(x.a+x.stay)}<span class="dur">(${x.stay}분)</span>`:x.kind==="end"&&x.until?`${x.t}-${x.until}`:`${x.t} ${x.kind==="start"||x.kind==="train"?"출발":"도착"}`;
     const info=INFO[x.id], pic=IMG[x.id];
     const thumb=x.id?`<span class="thumb">${pic?`<img src="${esc(pic)}" alt="" width="64" height="64" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</span>`:"";
     const tag=(x.tag?`<span class="tag ${x.tag}">${TAGS[x.tag]}</span>`:"")+(x.hold?`<span class="tag hold">${esc(x.hold)}</span>`:"");
     const map=info?`<a class="mapbtn" href="${esc(mapUrl(info.m))}" target="_blank" rel="noopener" aria-label="${esc(x.name)} 구글맵 (새 탭)">구글맵 ↗</a>`:"";
     const more=info?`<details class="more"><summary>소개</summary><p>${esc(info.d)}</p></details>`:"";
-    return `<tr><td class="t">${x.t}${lv}</td><th scope="row"><div class="place">${thumb}<div>${esc(x.name)}${x.pri?`<span class="pri ${x.pri}">${x.pri}</span>`:""}${tag}${map}${x.note?`<div class="note">${esc(x.note)}</div>`:""}${more}</div></div></th><td>${stay}</td><td>${mv}</td></tr>`;
+    return `<tr><td class="t">${time}${light}</td><th scope="row"><div class="place">${thumb}<div>${esc(x.name)}${x.pri?`<span class="pri ${x.pri}">${x.pri}</span>`:""}${tag}${map}${x.note?`<div class="note">${esc(x.note)}</div>`:""}${more}</div></div></th><td>${mv}</td></tr>`;
   }).join("");
   return `<div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-${day.id}"><table>
-  <caption id="cap-${day.id}">${day.id} 장소별 도착 시각, 머무는 시간, 다음 장소까지 이동</caption>
-  <thead><tr><th scope="col">도착</th><th scope="col">장소</th><th scope="col">머무는 시간</th><th scope="col">다음까지 이동</th></tr></thead>
+  <caption id="cap-${day.id}">${day.id} 장소별 도착-출발 시각(머무는 시간), 다음 장소까지 이동</caption>
+  <thead><tr><th scope="col">도착-출발(머무는 시간)</th><th scope="col">장소</th><th scope="col">다음까지 이동</th></tr></thead>
   <tbody>${rows}</tbody></table></div>`;
 }
 
