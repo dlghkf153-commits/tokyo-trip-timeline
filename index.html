@@ -116,7 +116,7 @@ html{scroll-padding-bottom:6.5rem} body{padding-bottom:48px}
 <main>
   <p class="meta">기준 2026-12-24 · 예약 메일과 대조한 최신 일정 · 이동 시간은 구글맵 도보·대중교통 값</p>
   <h1>D1 오리온즈와 D3 서양미술관만 빡빡하고 나머지는 시간이 맞아요</h1>
-  <p class="lead">시간은 도착-출발(머무는 시간) 순서예요. 출발은 다음 장소에 제때 닿으려면 나서야 하는 시각이에요. 초록은 충분, 노랑은 빡빡, 빨강은 시간이 안 맞는 곳이에요. 식사 4곳(우탄비요리·스시 오노데라·다쓰키치·카네다)은 아직 미확정이에요.</p>
+  <p class="lead">시간은 도착-출발(머무는 시간) 순서예요. 출발은 다음 장소에 제때 닿으려면 나서야 하는 시각이에요. 초록은 충분, 노랑은 빡빡, 빨강은 시간이 안 맞는 곳이에요. 식사 3곳(스시 오노데라·다쓰키치·카네다)은 아직 미확정이에요.</p>
   <div class="summary" id="summary"></div>
   <div class="legend">
     <span><i style="background:var(--bar)"></i>머무는 시간</span>
@@ -157,10 +157,10 @@ const DAYS = [
  {id:"D1", date:"12/25(금)", title:"저녁은 21:00 멘야 노부나가, 숙소에는 22:24쯤 도착해요", rows:[
   {t:"11:52", name:"게이세이 액세스 특급 (공항제2빌딩역)", kind:"train", move:73, via:"열차 73분 · Suica ¥2,744"},
   {t:"13:05", name:"히가시니혼바시역", kind:"pass", move:15, via:"도보 15분 (1.0km) · 버스 北循環 10분(20분 간격)"},
-  {t:"13:20", name:"숙소 짐 맡기기", min:5, move:20, via:"도보 20분 (1.4km) · 버스 東42 15분"},
-  {t:"13:45", id:"utan", name:"우탄비요리 아사쿠사바시 (점심)", hold:"미확정", min:40, move:3, via:"도보 3분", note:"대안으로 하지메 본점 검토 중"},
-  {t:"14:30", id:"sabo", tag:"togo", name:"사보 도쿄", pri:"Must", min:10, move:23, via:"도보 23분 (1.6km)"},
-  {t:"15:03", id:"kappa", name:"갓파바시 주방도구거리", pri:"Must", min:30, move:26, via:"긴자선 田原町→銀座 26분", note:"12/25 거의 전 점포 영업 (상점가 캘린더) · 대체로 10:00~17:00 · 일찍 마치면 15:32 전 출발 → 도보 13분 가미나리몬(아사쿠사) → 긴자선 浅草→銀座 25분"},
+  {t:"13:20", name:"숙소 짐 맡기기", min:5, move:21, via:"도보 21분 (1.4km) · JR 神田→秋葉原 15분 (¥160)"},
+  {t:"13:46", id:"hisago", name:"덴푸라 히사고 아키하바라점 (점심)", min:40, move:10, via:"JR 소부선 秋葉原→浅草橋 10분 (앞뒤 도보 포함) · Suica ¥160 · 도보 19분", note:"예약 없이 가요(워크인) · 점심 11:00~15:00, 주문 마감 14:30 · 현금은 안 받아요(카드·Suica·PayPay) · 아키하바라 UDX 3층"},
+  {t:"14:40", id:"sabo", tag:"togo", name:"사보 도쿄", pri:"Must", min:10, move:23, via:"도보 23분 (1.6km)"},
+  {t:"15:14", id:"kappa", name:"갓파바시 주방도구거리", pri:"Must", min:30, move:26, via:"긴자선 田原町→銀座 26분", note:"12/25 거의 전 점포 영업 (상점가 캘린더) · 대체로 10:00~17:00 · 일찍 마치면 15:32 전 출발 → 도보 13분 가미나리몬(아사쿠사) → 긴자선 浅草→銀座 25분"},
   {t:"16:15", id:"orions", tag:"seat", name:"긴자 오리온즈 푸딩 파르페", pri:"Must", min:25, leave:"16:42", move:18, via:"미타선 内幸町→御成門 18분 · 도보 31분", note:"빡빡해요. 16:42에 나서야 시바공원에 17:00에 닿아요 · 카페타임 13:00~18:00 · 전석 흡연"},
   {t:"17:00", id:"xmas", name:"크리스마스 마켓 시바공원", pri:"Must", min:60, move:19, via:"도보 19분 (1.2km)", note:"✅ 17:00~18:30 예약"},
   {t:"18:45", id:"azabudai", name:"아자부다이힐스", pri:"Want", min:15, move:18, via:"히비야선 神谷町→六本木 18분 · 도보 24분"},
@@ -275,7 +275,7 @@ const DAYS = [
 // 장소 소개(d)와 구글맵(m). m: 0x로 시작하면 장소 ID, q:로 시작하면 검색어, 그 밖엔 전체 주소
 const INFO = {
  kappa:{d:"도쿄 최대 주방도구 상점가. 칼·식기·음식 모형 가게가 약 800m 거리에 모여 있어요.", m:"0x60188e95e87e855d:0x214435b365c89bf3"},
- utan:{d:"우설(규탄) 전문점. 두툼하게 썬 레어 우설구이 정식이 간판이에요. 첫날 점심.", m:"https://maps.app.goo.gl/SUSChySy4GfAXJ3b7"},
+ hisago:{d:"창업한 지 100년이 넘은 에도마에 덴푸라 전문점. 점심은 텐동 ¥1,400, 덴푸라 정식 ¥1,700, 히사고 텐동 ¥1,900이에요(공식 홈페이지). 2026년 12월 10일 새로 단장해 열었어요.", m:"0x60188c1d8ecd841f:0x9eef4c02383a1292"},
  sabo:{d:"2026년 8월 문 연 커피·말차 플래그십. 스페셜티 커피(haiz coffee)와 주문마다 격불하는 말차라테. 테이크아웃 중심이고 좌석은 적어요.", m:"https://maps.app.goo.gl/fqf9mktuceFQhbuw9"},
  sensoji:{d:"도쿄에서 가장 오래된 절(628년). 가미나리몬 대형 등롱 → 나카미세 상점가(군것질·기념품) → 본당·오층탑 순서로 걸어요.", m:"q:浅草寺"},
  jinja:{d:"센소지 본당 바로 옆 신사. 1649년 본전(중요문화재). 짧게 참배하고 사진 찍는 곳.", m:"q:浅草神社"},
@@ -351,7 +351,7 @@ const INFO = {
 // 대표 사진(구글맵 장소 사진을 thumbs/에 저장). 없으면 회색 칸으로 둔다
 // 다음 코스 버튼의 목적지 좌표(id, id가 없으면 이름). INFO의 m이 0x…인 곳은 장소 ID로 찾으니 필요 없다. 둘 다 없으면 이름으로 검색한다.
 const XY = {
- "게이세이 액세스 특급 (공항제2빌딩역)":"35.772,140.3929", "히가시니혼바시역":"35.6922,139.7848", "숙소 짐 맡기기":"35.69148,139.77518", utan:"35.69746,139.7855",
+ "게이세이 액세스 특급 (공항제2빌딩역)":"35.772,140.3929", "히가시니혼바시역":"35.6922,139.7848", "숙소 짐 맡기기":"35.69148,139.77518", hisago:"35.70083,139.77246",
  sabo:"35.69838,139.78405", xmas:"35.6575,139.7488", azabudai:"35.66154,139.74083", keyaki:"35.6595,139.7297",
  "숙소 도착":"35.69148,139.77518", "코아미 신사 (부적)":"35.68412,139.78046", "유니슨 테일러 닌교초 (커피)":"35.6869654,139.7824564",
  "닌교초역 (72시간권 개시)":"35.68634,139.78234", paris:"35.60696,139.66657", onodera:"35.6581,139.70014", toraya:"35.66624,139.73077",
@@ -363,7 +363,7 @@ const XY = {
  "숙소 짐 찾기":"35.69148,139.77518", "에어포트 쾌특 직통 (히가시니혼바시)":"35.6922,139.7848", "나리타 공항제2빌딩역":"35.772,140.3929", "T3 면세 세관 확인·체크인·짐 맡기기":"35.77883,140.38467",
  "T3 푸드코트 (저녁)":"35.77883,140.38467", "출국 심사 → 19:50 출발":"35.77883,140.38467"
 };
-const IMG = Object.fromEntries(["utan", "sabo", "jinja", "orions", "keyaki", "philo", "xmas", "montsaint", "paris", "onodera", "dashi", "fueguia", "sensoji", "azabudai", "huls", "toraya", "d2121", "nact", "tensoso", "mori", "cityview", "nmwa", "gyukatsu", "nezu", "yanaka", "asagiri", "pokemon", "loft", "tatsukichi","tods", "prada", "sunny", "cdg", "sousou", "foundmuji", "mercer", "herme", "kindal", "2nd", "ragtag", "omohills", "beams", "nubian", "littlenap", "lostfound", "dishes", "monocle", "puebco", "freaks", "vv", "standard", "beefkitchen", "glitch", "kaneda", "tradmans", "akomeya", "higashiya", "uniqlo", "muji", "shizuka", "ca4la"].map(k=>[k,`thumbs/${k}.jpg`]));
+const IMG = Object.fromEntries(["sabo", "jinja", "orions", "keyaki", "philo", "xmas", "montsaint", "paris", "onodera", "dashi", "fueguia", "sensoji", "azabudai", "huls", "toraya", "d2121", "nact", "tensoso", "mori", "cityview", "nmwa", "gyukatsu", "nezu", "yanaka", "asagiri", "pokemon", "loft", "tatsukichi","tods", "prada", "sunny", "cdg", "sousou", "foundmuji", "mercer", "herme", "kindal", "2nd", "ragtag", "omohills", "beams", "nubian", "littlenap", "lostfound", "dishes", "monocle", "puebco", "freaks", "vv", "standard", "beefkitchen", "glitch", "kaneda", "tradmans", "akomeya", "higashiya", "uniqlo", "muji", "shizuka", "ca4la"].map(k=>[k,`thumbs/${k}.jpg`]));
 
 const toM=s=>{const [h,m]=s.split(":").map(Number);return h*60+m};
 const fmt=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(((m%60)+60)%60).padStart(2,"0");
