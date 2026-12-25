@@ -33,6 +33,9 @@ p{margin:0;text-wrap:pretty}
 .sum .n{font-size:28px;font-weight:700;letter-spacing:-0.03em;color:var(--text-strong)}
 .sum .n small{font-size:14px;font-weight:600;color:var(--text-body);margin-left:2px}
 .sum .verdict{font-size:13px;margin-top:4px}
+.tomap{display:inline-flex;align-items:center;min-height:44px;margin-top:20px;padding:0 20px;border-radius:12px;background:var(--accent);color:#fff;font-size:15px;font-weight:600;text-decoration:none}
+.tomap:hover{background:var(--accent-weak-fg)}
+.tomap:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;margin:20px 0 0}
 .legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
 section.day{margin-top:72px}
@@ -117,6 +120,7 @@ html{scroll-padding-bottom:6.5rem} body{padding-bottom:48px}
   <p class="meta">기준 2026-12-26 · 예약 메일과 대조한 최신 일정 · 이동 시간은 구글맵 도보·대중교통 값</p>
   <h1>D1 오리온즈와 D3 서양미술관만 빡빡하고 나머지는 시간이 맞아요</h1>
   <p class="lead">시간은 도착-출발(머무는 시간) 순서예요. 출발은 다음 장소에 제때 닿으려면 나서야 하는 시각이에요. 초록은 충분, 노랑은 빡빡, 빨강은 시간이 안 맞는 곳이에요. 식사 3곳(스시 오노데라·다쓰키치·카네다)과 12/29 공항 열차는 아직 미확정이에요.</p>
+  <a class="tomap" href="https://dlghkf153-commits.github.io/tokyo-trip/">지도로 가기 →</a>
   <div class="summary" id="summary"></div>
   <div class="legend">
     <span><i style="background:var(--bar)"></i>머무는 시간</span>
@@ -181,8 +185,7 @@ const DAYS = [
   {t:"11:00", id:"montsaint", tag:"gift", name:"몽상클레르", pri:"Must", min:10, move:9, via:"도보 9분", note:"살롱 휴업 · 포장만"},
   {t:"11:25", id:"paris", tag:"gift", name:"파리 세베이유", pri:"Want", min:10, move:22, via:"도큐 도요코선 自由が丘→渋谷 22분 · Suica ¥180"},
   {t:"12:15", id:"onodera", name:"스시 긴자 오노데라 무스코 시부야 (점심)", hold:"예약 없음", pri:"Must", min:45, move:30, via:"한조몬선→난보쿠선 30분 (72시간권)", note:"12/26 예약 불가 · 미확정 · 줄이 길면 뒤 일정이 밀려요(추측)"},
-  {t:"13:40", id:"dashi", tag:"gift", name:"다시 오쿠메 아자부다이힐스", pri:"Want", min:10, move:4, via:"도보 4분"},
-  {t:"14:00", id:"fueguia", name:"푸에기아 1833", pri:"Hope", min:15, move:24, via:"도보 24분 (1.8km)"},
+  {t:"13:40", id:"dashi", tag:"gift", name:"다시 오쿠메 아자부다이힐스", pri:"Want", min:10, move:22, via:"도보 22분 (1.5km)", note:"늦어도 14:28에는 나서요 · 점심 줄이 길어지면 여기서 시간을 줄여요"},
   {t:"14:50", id:"huls", name:"HULS Gallery", pri:"Want", min:30, move:10, via:"도보 10분"},
   {t:"15:30", id:"toraya", tag:"gift", name:"토라야 미드타운 (양갱 구입)", pri:"Want", min:10, move:15, via:"도보 15분 (1.0km)"},
   {t:"15:55", id:"nact", name:"국립신미술관 (로비·기획전)", pri:"Want", min:40, leave:"16:38", move:17, via:"도보 17분 (1.0km)", note:"10:00~18:00 (입장 17:30) · 12/28부터 연말 휴관"},
